@@ -1,0 +1,11 @@
+== SSH VM A -> VM B (kulcsos, jelszó nélkül) ==
+Bejelentkezve: vm-b-client 10.20.1.4 
+ 13:27:03 up 27 min,  0 user,  load average: 0.03, 0.01, 0.00
+== Jelentés készítése és átvitele rsync-kel ==
+sending incremental file list
+report-from-vm-a.txt
+
+sent 365 bytes  received 35 bytes  266.67 bytes/sec
+total size is 334  speedup is 0.83
+0eb2a814a1638a9d463699e672ccb809699e6b9912db0b473416d27d7396ea50  /home/azureuser/outgoing/report-from-vm-a.txt
+0eb2a814a1638a9d463699e672ccb809699e6b9912db0b473416d27d7396ea50  /home/azureuser/incoming/report-from-vm-a.txt

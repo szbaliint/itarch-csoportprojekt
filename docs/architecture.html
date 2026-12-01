@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="hu"><head><meta charset="utf-8"><title>Architektúra</title>
+<style>
+  html,body{margin:0;background:#fff;font-family:"Segoe UI",Arial,sans-serif}
+  svg{display:block}
+  .t{font-size:15px;fill:#1b2a3a}
+  .b{font-size:15px;fill:#1b2a3a;font-weight:600}
+  .s{font-size:12.5px;fill:#41536a}
+  .h{font-size:17px;font-weight:700;fill:#12355b}
+  .m{font-family:Consolas,monospace;font-size:12.5px;fill:#1b2a3a}
+</style></head><body>
+<svg width="1600" height="900" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b7a75"/></marker>
+    <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5a3e99"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker>
+    <marker id="ax" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+  </defs>
+  <text x="30" y="42" style="font-size:24px;font-weight:700;fill:#12355b">IT-architektúra csoportprojekt – két régió, globális VNet peering, konténerizált szolgáltatások</text>
+  <text x="30" y="66" class="s">Előfizetés: Azure for Students · Erőforráscsoport: rg-itarch-projekt-GPYOKM · A VM-ek közti forgalom kizárólag privát IP-ken, a Microsoft gerinchálózatán halad</text>
+
+  <!-- Internet / admin -->
+  <rect x="560" y="88" width="360" height="66" rx="10" fill="#f4f6f8" stroke="#8a99a8"/>
+  <text x="740" y="114" text-anchor="middle" class="h">Internet – rendszergazda gépe</text>
+  <text x="740" y="138" text-anchor="middle" class="m">ADMIN_IP/32 · ssh -J vm-a vm-b</text>
+
+  <!-- ============ Region A ============ -->
+  <rect x="20" y="190" width="700" height="690" rx="14" fill="#eef5fb" stroke="#5b8db8" stroke-width="1.5"/>
+  <text x="40" y="218" class="h">Sweden Central · vnet-a 10.10.0.0/16</text>
+  <rect x="36" y="230" width="668" height="636" rx="10" fill="#fff" stroke="#9bb8d3" stroke-dasharray="6 4"/>
+  <text x="52" y="253" class="t">snet-a 10.10.1.0/24 · NSG: nsg-vm-a (alhálózati szinten)</text>
+
+  <rect x="52" y="266" width="636" height="430" rx="10" fill="#f7fbff" stroke="#2f6a9e" stroke-width="1.5"/>
+  <text x="70" y="292" class="h">vm-a-server (szerver) · Debian 12 · Standard_B2ts_v2</text>
+  <text x="70" y="314" class="m">privát IP: 10.10.1.4 · publikus IP: pip-vm-a 135.116.23.76 (Standard)</text>
+  <text x="70" y="334" class="s">Host-tűzfal: ufw (csak 22/TCP) + iptables DOCKER-USER lánc (80, 5432 csak 10.20.1.0/24-ből)</text>
+
+  <rect x="70" y="350" width="600" height="250" rx="10" fill="#e8f6f5" stroke="#0b7a75"/>
+  <text x="86" y="374" class="b">Docker Engine + Docker Compose</text>
+  <rect x="86" y="388" width="170" height="86" rx="8" fill="#fff" stroke="#0b7a75"/>
+  <text x="171" y="413" text-anchor="middle" class="b">itarch-web</text>
+  <text x="171" y="433" text-anchor="middle" class="m">nginx:1.27-alpine</text>
+  <text x="171" y="453" text-anchor="middle" class="m">10.10.1.4:80 → 80</text>
+  <rect x="285" y="388" width="170" height="86" rx="8" fill="#fff" stroke="#0b7a75"/>
+  <text x="370" y="413" text-anchor="middle" class="b">itarch-api</text>
+  <text x="370" y="433" text-anchor="middle" class="m">Flask + gunicorn</text>
+  <text x="370" y="453" text-anchor="middle" class="m">:8000 (nincs publikálva)</text>
+  <rect x="484" y="388" width="170" height="86" rx="8" fill="#fff" stroke="#0b7a75"/>
+  <text x="569" y="413" text-anchor="middle" class="b">itarch-db</text>
+  <text x="569" y="433" text-anchor="middle" class="m">postgres:16-alpine</text>
+  <text x="569" y="453" text-anchor="middle" class="m">10.10.1.4:5432 → 5432</text>
+  <line x1="256" y1="431" x2="283" y2="431" stroke="#0b7a75" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="455" y1="431" x2="482" y2="431" stroke="#0b7a75" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="86" y="498" class="s">Docker-hálózatok: frontend (web ↔ api) · backend, internal (api ↔ db, internet nélkül)</text>
+  <text x="86" y="518" class="s">DB-szerepek: app (írás/olvasás, csak az API) · reader (csak SELECT, VM B-ről)</text>
+  <text x="86" y="538" class="s">Titkok: .env a VM-en (chmod 600), véletlen jelszavak – nem kerülnek a repóba</text>
+  <text x="86" y="558" class="s">Az API nem root felhasználóként fut; portok csak a privát IP-re kötve</text>
+  <text x="86" y="582" class="s" style="font-weight:600">Automatikus leállítás: 00:00 (DevTest Labs ütemezés, Central Europe Standard Time)</text>
+  <text x="70" y="628" class="s">authorized_keys: rendszergazda kulcsa · saját kulcs VM B felé: id_ed25519_vm_a_to_b</text>
+  <text x="70" y="648" class="s">sshd: PasswordAuthentication no (csak kulcsos belépés)</text>
+  <text x="70" y="676" class="s" style="font-style:italic">ugrógép (jump host) VM B felé</text>
+
+  <text x="52" y="724" class="b">NSG nsg-vm-a – bejövő szabályok</text>
+  <text x="52" y="748" class="m"> 100  Allow-SSH-Admin            22/TCP    forrás: ADMIN_IP/32</text>
+  <text x="52" y="768" class="m"> 110  Allow-HTTP-from-VNetB      80/TCP    forrás: 10.20.1.0/24</text>
+  <text x="52" y="788" class="m"> 120  Allow-Postgres-from-VNetB  5432/TCP  forrás: 10.20.1.0/24</text>
+  <text x="52" y="808" class="m">4000  Deny-Other-VNet-Inbound    minden    forrás: VirtualNetwork</text>
+  <text x="52" y="828" class="m">65500 DenyAllInBound (alapértelmezett) – minden más</text>
+
+  <!-- ============ gap: peering ============ -->
+  <rect x="735" y="500" width="150" height="92" rx="8" fill="#fff" stroke="#0b7a75" stroke-width="1.5"/>
+  <text x="810" y="524" text-anchor="middle" class="b">Globális</text>
+  <text x="810" y="543" text-anchor="middle" class="b">VNet peering</text>
+  <text x="810" y="563" text-anchor="middle" class="m">peer-a-to-b</text>
+  <text x="810" y="581" text-anchor="middle" class="m">peer-b-to-a</text>
+
+  <!-- ============ Region B ============ -->
+  <rect x="900" y="190" width="680" height="690" rx="14" fill="#f3f0fa" stroke="#7a62b0" stroke-width="1.5"/>
+  <text x="920" y="218" class="h">Denmark East · vnet-b 10.20.0.0/16</text>
+  <rect x="916" y="230" width="648" height="636" rx="10" fill="#fff" stroke="#b6a6d8" stroke-dasharray="6 4"/>
+  <text x="932" y="253" class="t">snet-b 10.20.1.0/24 · NSG: nsg-vm-b (alhálózati szinten)</text>
+  <rect x="932" y="266" width="616" height="430" rx="10" fill="#faf8ff" stroke="#5a3e99" stroke-width="1.5"/>
+  <text x="950" y="292" class="h">vm-b-client (kliens) · Debian 12 · Standard_B2ats_v2</text>
+  <text x="950" y="314" class="m">privát IP: 10.20.1.4 · publikus IP: nincs</text>
+  <text x="950" y="334" class="s">Host-tűzfal: ufw – SSH csak 10.10.1.0/24-ből; sshd: csak kulcsos belépés</text>
+  <text x="950" y="370" class="b">Kliens eszközök és forgatókönyvek</text>
+  <text x="950" y="396" class="m">curl + jq      → ① HTTP REST API   10.10.1.4:80</text>
+  <text x="950" y="418" class="m">psql (reader)  → ② PostgreSQL      10.10.1.4:5432</text>
+  <text x="950" y="440" class="m">sshd + rsync   ← ③ SSH/fájlátvitel VM A-ról</text>
+  <text x="950" y="462" class="m">nc             → negatív tesztek</text>
+  <text x="950" y="498" class="s">~/.pgpass (chmod 600) – a reader jelszava, csak itt tárolva</text>
+  <text x="950" y="518" class="s">authorized_keys: rendszergazda kulcsa + VM A dedikált kulcsa</text>
+  <text x="950" y="556" class="s" style="font-weight:600">Automatikus leállítás 00:00 (Europe/Budapest): cron + rendszer által</text>
+  <text x="950" y="576" class="s" style="font-weight:600">hozzárendelt felügyelt identitás → Azure REST API „deallocate”</text>
+  <text x="950" y="596" class="s">(szerepkör: Virtual Machine Contributor, hatókör: csak vm-b-client;</text>
+  <text x="950" y="616" class="s">a DevTest Labs ütemezés Denmark East-ben nem érhető el)</text>
+
+  <text x="932" y="724" class="b">NSG nsg-vm-b – bejövő szabályok</text>
+  <text x="932" y="748" class="m"> 100  Allow-SSH-from-VNetA     22/TCP  forrás: 10.10.1.0/24</text>
+  <text x="932" y="768" class="m">4000  Deny-Other-VNet-Inbound  minden  forrás: VirtualNetwork</text>
+  <text x="932" y="788" class="m">65500 DenyAllInBound – nincs publikus IP,</text>
+  <text x="932" y="808" class="m">      internetről közvetlenül nem érhető el</text>
+
+  <!-- ============ flows ============ -->
+  <!-- 1+2: B -> A containers -->
+  <path d="M 932 420 L 760 420 L 760 440 L 672 440" fill="none" stroke="#0b7a75" stroke-width="2.5" marker-end="url(#ar)"/>
+  <text x="810" y="396" text-anchor="middle" class="s" style="fill:#0b7a75;font-weight:600">① HTTP 80/TCP</text>
+  <text x="810" y="412" text-anchor="middle" class="s" style="fill:#0b7a75;font-weight:600">② PostgreSQL 5432/TCP</text>
+  <!-- 3: A -> B ssh -->
+  <path d="M 688 650 L 860 650 L 860 460 L 930 460" fill="none" stroke="#5a3e99" stroke-width="2.5" marker-end="url(#ap)"/>
+  <text x="790" y="672" text-anchor="middle" class="s" style="fill:#5a3e99;font-weight:600">③ SSH 22/TCP + rsync</text>
+  <text x="790" y="688" text-anchor="middle" class="s" style="fill:#5a3e99;font-weight:600">VM A → VM B</text>
+  <!-- admin -> A -->
+  <path d="M 640 154 L 640 264" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ag)"/>
+  <text x="500" y="178" class="s">SSH 22/TCP (kulccsal)</text>
+  <!-- blocked direct to B -->
+  <path d="M 920 120 C 1250 120, 1470 160, 1470 262" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="3 4" marker-end="url(#ax)"/>
+  <text x="1030" y="110" class="s" style="fill:#c0392b">✗ közvetlen elérés nem lehetséges (nincs publikus IP)</text>
+</svg>
+</body></html>

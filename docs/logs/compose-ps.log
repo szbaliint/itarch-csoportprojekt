@@ -1,0 +1,4 @@
+NAME         IMAGE                STATUS                    PORTS
+itarch-api   itarch-api:1.0       Up 25 minutes             8000/tcp
+itarch-db    postgres:16-alpine   Up 25 minutes (healthy)   10.10.1.4:5432->5432/tcp
+itarch-web   nginx:1.27-alpine    Up 25 minutes             10.10.1.4:80->80/tcp

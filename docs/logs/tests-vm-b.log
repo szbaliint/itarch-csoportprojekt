@@ -1,0 +1,56 @@
+Teszt futtatása: 2026-12-01T13:27:06+01:00  gép: vm-b-client  IP: 10.20.1.4 
+
+=== 0. Hálózati alap: VM A privát IP-je elérhető a peeringen át ===
+10.10.1.4 via 10.20.1.1 dev eth0 src 10.20.1.4 uid 1000 
+  [PASS] TCP 10.10.1.4:80 nyitott
+
+=== 1. HTTP REST API (Nginx + Flask konténer) – VM B -> VM A :80 ===
+HTTP/1.1 200 OK
+{"db":"ok","status":"ok"}
+  [PASS] GET /api/health -> 200
+{
+  "client_ip": "10.20.1.4",
+  "container": "e9cd37a2be86",
+  "service": "itarch-api",
+  "time": "2026-12-01T12:27:06+00:00"
+}
+  [PASS] Az API a kliens privát IP-jét látja (10.20.1.4) – a forgalom a peeringen megy
+{
+  "created_at": "2026-12-01T12:27:06+00:00",
+  "id": 3,
+  "source_ip": "10.20.1.4",
+  "text": "Bejegyzés VM B-ről, 13:27:06"
+}
+  [PASS] POST /api/notes -> új rekord
+{"created_at":"2026-12-01T12:04:23+00:00","id":1,"source_ip":"init","text":"Első bejegyzés – az adatbázis inicializálásakor"}
+{"created_at":"2026-12-01T12:26:09+00:00","id":2,"source_ip":"10.20.1.4","text":"Bejegyzés VM B-ről, 13:26:09"}
+{"created_at":"2026-12-01T12:27:06+00:00","id":3,"source_ip":"10.20.1.4","text":"Bejegyzés VM B-ről, 13:27:06"}
+
+=== 2. PostgreSQL adatbázis-elérés (konténer) – VM B -> VM A :5432, csak olvasó szerep ===
+ current_user | db_server  | notes 
+--------------+------------+-------
+ reader       | 172.20.0.2 |     3
+(1 row)
+
+  [PASS] psql SELECT a 'reader' szereppel
+  [PASS] INSERT a 'reader' szereppel elutasítva (permission denied) – legkisebb jogosultság
+
+=== 3. SSH + fájlátvitel – VM A -> VM B (rsync SSH-n át) eredményének ellenőrzése ===
+total 4
+-rw-r--r-- 1 azureuser azureuser 334 Dec  1 13:27 report-from-vm-a.txt
+Jelentés VM A-ról (vm-a-server, 10.10.1.4) – 2026-12-01T12:27:03+00:00
+Futó konténerek:
+itarch-web  nginx:1.27-alpine  Up 22 minutes  10.10.1.4:80->80/tcp
+itarch-api  itarch-api:1.0  Up 22 minutes  8000/tcp
+itarch-db  postgres:16-alpine  Up 22 minutes (healthy)  10.10.1.4:5432->5432/tcp
+  [PASS] VM A-ról rsync-kel átvitt fájl megérkezett
+SSH-belépések VM A-ról (sshd napló, journalctl):
+2026-12-01T13:27:03+0100 vm-b-client sshd[2588]: Accepted publickey for azureuser from 10.10.1.4 port 53674 ssh2: ED25519 SHA256:<kulcs-ujjlenyomat>
+2026-12-01T13:27:04+0100 vm-b-client sshd[2598]: Accepted publickey for azureuser from 10.10.1.4 port 53684 ssh2: ED25519 SHA256:<kulcs-ujjlenyomat>
+2026-12-01T13:27:06+0100 vm-b-client sshd[2607]: Accepted publickey for azureuser from 10.10.1.4 port 53686 ssh2: ED25519 SHA256:<kulcs-ujjlenyomat>
+
+=== 4. Negatív tesztek – amit a hálózat NEM enged ===
+  [PASS] VM A :22 VM B-ről tiltva (NSG Deny-Other-VNet-Inbound)
+  [PASS] API :8000 közvetlenül nem elérhető (csak Nginx-en át)
+
+ÖSSZESÍTÉS: 9 sikeres, 0 sikertelen

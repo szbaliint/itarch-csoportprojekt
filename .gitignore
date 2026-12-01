@@ -1,0 +1,8 @@
+# titkok – soha ne kerüljenek a repóba
+.env
+*.pgpass
+id_*
+# helyi munkanaplók (előfizetés-azonosítót tartalmazhatnak)
+deploy.log
+setup-vm-*.log
+docs/img/_tmp/

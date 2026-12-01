@@ -1,0 +1,21 @@
+### sshd – jelszavas hitelesítés (VM A, VM B)
+vm-a: permitrootlogin without-password pubkeyauthentication yes passwordauthentication no 
+vm-b: permitrootlogin without-password pubkeyauthentication yes passwordauthentication no 
+
+### Jelszavas próbálkozás VM A-ra (elvárt: Permission denied (publickey))
+azureuser@135.116.23.76: Permission denied (publickey).
+
+### VM B közvetlenül (nincs publikus IP) – csak ProxyJump-pal:
+ProxyJump OK: vm-b-client – kapcsolat forrása: 10.10.1.4 56286 22
+
+### VM B felügyelt identitás – token lekérhető (a deallocate itt NEM fut)
+token OK, lejárat: 2026-12-02T12:28:29Z
+0 0 * * * root /usr/local/bin/self-deallocate.sh
+Timezone=Europe/Budapest
+
+### Docker hálózatok VM A-n
+vm-a_backend internal=true
+vm-a_dbpub internal=false
+vm-a_frontend internal=false
+api user: appuser
+Server: nginx

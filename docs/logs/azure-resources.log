@@ -1,0 +1,58 @@
+### az resource list
+Name                                                   Type                                     Location
+-----------------------------------------------------  ---------------------------------------  -------------
+vnet-a                                                 Microsoft.Network/virtualNetworks        swedencentral
+vnet-b                                                 Microsoft.Network/virtualNetworks        denmarkeast
+nsg-vm-a                                               Microsoft.Network/networkSecurityGroups  swedencentral
+nsg-vm-b                                               Microsoft.Network/networkSecurityGroups  denmarkeast
+pip-vm-a                                               Microsoft.Network/publicIPAddresses      swedencentral
+nic-vm-a                                               Microsoft.Network/networkInterfaces      swedencentral
+vm-a-server                                            Microsoft.Compute/virtualMachines        swedencentral
+nic-vm-b                                               Microsoft.Network/networkInterfaces      denmarkeast
+vm-a-server_OsDisk_1_d03aa2317fb244598d9e88916f0d4f07  Microsoft.Compute/disks                  swedencentral
+vm-b-client                                            Microsoft.Compute/virtualMachines        denmarkeast
+vm-b-client_OsDisk_1_cb2b3e64ef8a4b22bb434c3739a6f89b  Microsoft.Compute/disks                  denmarkeast
+shutdown-computevm-vm-a-server                         Microsoft.DevTestLab/schedules           swedencentral
+
+### az vm list -d
+Name         Size               Region         Power       PrivateIP    PublicIP
+-----------  -----------------  -------------  ----------  -----------  -------------
+vm-a-server  Standard_B2ts_v2   swedencentral  VM running  10.10.1.4    135.116.23.76
+vm-b-client  Standard_B2ats_v2  denmarkeast    VM running  10.20.1.4
+
+### VNet peering
+VNet    Name         State      Sync         Remote
+------  -----------  ---------  -----------  ------------
+vnet-a  peer-a-to-b  Connected  FullyInSync  10.20.0.0/16
+VNet    Name         State      Sync         Remote
+------  -----------  ---------  -----------  ------------
+vnet-b  peer-b-to-a  Connected  FullyInSync  10.10.0.0/16
+
+### NSG nsg-vm-a
+Prio    Name                       Access    Proto    Src                Dst           Port
+------  -------------------------  --------  -------  -----------------  ------------  ------
+100     Allow-SSH-Admin            Allow     Tcp      <ADMIN_IP>/32  *             22
+110     Allow-HTTP-from-VNetB      Allow     Tcp      10.20.1.0/24       10.10.1.0/24  80
+120     Allow-Postgres-from-VNetB  Allow     Tcp      10.20.1.0/24       10.10.1.0/24  5432
+4000    Deny-Other-VNet-Inbound    Deny      *        VirtualNetwork     *             *
+
+### NSG nsg-vm-b
+Prio    Name                     Access    Proto    Src             Port
+------  -----------------------  --------  -------  --------------  ------
+100     Allow-SSH-from-VNetA     Allow     Tcp      10.10.1.0/24    22
+4000    Deny-Other-VNet-Inbound  Deny      *        VirtualNetwork  *
+
+### Effective routes VM B NIC (peering)
+Prefix        NextHop            State
+------------  -----------------  -------
+10.10.0.0/16  VNetGlobalPeering  Active
+
+### VM B managed identity role
+Role                         Principal         Scope
+---------------------------  ----------------  ---------------------------------------------------------------------------------------------------------------------------------------------------
+Virtual Machine Contributor  ServicePrincipal  /subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-itarch-projekt-GPYOKM/providers/Microsoft.Compute/virtualMachines/vm-b-client
+
+### Auto-shutdown VM A
+Status    Time    TZ
+--------  ------  ----------------------------
+Enabled   0000    Central Europe Standard Time

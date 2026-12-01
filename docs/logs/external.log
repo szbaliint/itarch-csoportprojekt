@@ -1,0 +1,5 @@
+[PASS] 135.116.23.76:80 kívülről nem elérhető (NSG)
+[PASS] 135.116.23.76:5432 kívülről nem elérhető (NSG)
+[PASS] 135.116.23.76:8000 kívülről nem elérhető (NSG)
+SSH (22) csak az NSG-ben engedélyezett admin IP-ről:
+[INFO] 22 nyitott erről a gépről (admin IP)

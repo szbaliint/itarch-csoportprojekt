@@ -1,0 +1,15 @@
+Host vm-a
+  HostName 135.116.23.76
+  User azureuser
+  IdentityFile ~/.ssh/id_ed25519_itarch
+  IdentitiesOnly yes
+  StrictHostKeyChecking accept-new
+  UserKnownHostsFile ~/.ssh/known_hosts_itarch
+Host vm-b
+  HostName 10.20.1.4
+  User azureuser
+  IdentityFile ~/.ssh/id_ed25519_itarch
+  IdentitiesOnly yes
+  ProxyJump vm-a
+  StrictHostKeyChecking accept-new
+  UserKnownHostsFile ~/.ssh/known_hosts_itarch

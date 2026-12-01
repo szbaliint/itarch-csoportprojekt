@@ -1,0 +1,25 @@
+{
+  "machines": [
+    {
+      "name": "vm-a-server",
+      "role": "Szerver",
+      "os": "Debian 12 (bookworm) 12.15, Gen2",
+      "size": "Standard_B2ts_v2",
+      "region": "Sweden Central",
+      "network": "vnet-a / snet-a",
+      "privateIP": "10.10.1.4",
+      "publicIP": "135.116.23.76"
+    },
+    {
+      "name": "vm-b-client",
+      "role": "Kliens",
+      "os": "Debian 12 (bookworm) 12.15, Gen2",
+      "size": "Standard_B2ats_v2",
+      "region": "Denmark East",
+      "network": "vnet-b / snet-b",
+      "privateIP": "10.20.1.4",
+      "publicIP": ""
+    }
+  ],
+  "ports": "nginx:1.27-alpine, 10.10.1.4:80:80; itarch-api:1.0 (python:3.12-slim, Flask+gunicorn), 8000 nincs publikálva; postgres:16-alpine, 10.10.1.4:5432:5432"
+}

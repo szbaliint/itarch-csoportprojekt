@@ -1,0 +1,63 @@
+# VM A (vm-a-server) – konténerizált szolgáltatások
+# frontend hálózat: nginx <-> api ; backend hálózat (internal): api <-> db
+# A portok csak a VM privát IP-jén (10.10.1.4) publikáltak, így publikus IP-n
+# keresztül akkor sem érhetők el, ha az NSG hibásan lenne beállítva.
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: itarch-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: itarch
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing}
+      READER_PASSWORD: ${READER_PASSWORD:?missing}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "${PRIVATE_IP:-10.10.1.4}:5432:5432"
+    networks: [backend, dbpub]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d itarch"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./api
+    image: itarch-api:1.0
+    container_name: itarch-api
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_NAME: itarch
+      DB_USER: app
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?missing}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [frontend, backend]
+    # nincs publikált port: kívülről csak az nginx-en át érhető el
+
+  web:
+    image: nginx:1.27-alpine
+    container_name: itarch-web
+    restart: unless-stopped
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/html:/usr/share/nginx/html:ro
+    ports:
+      - "${PRIVATE_IP:-10.10.1.4}:80:80"
+    depends_on: [api]
+    networks: [frontend]
+
+networks:
+  frontend: {}
+  backend:
+    internal: true   # a db és az api közti hálózatnak nincs kimenő internetelérése
+  dbpub: {}          # csak a 5432-es port publikálásához szükséges
+
+volumes:
+  db-data: {}
