@@ -6,3 +6,5 @@ id_*
 deploy.log
 setup-vm-*.log
 docs/img/_tmp/
+video-start.ps1
+TEENDOK.md
