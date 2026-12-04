@@ -1,30 +1,17 @@
 #!/usr/bin/env bash
-# Videós demó – VM A (a "kiszolgáló"). Kiírja a parancsot, Enterre lefuttatja, utána elmondja, mit látunk.
-# Használat: ~/tests/demo-vm-a.sh 1   (a három konténer)
-#            ~/tests/demo-vm-a.sh 2   (3. forgatókönyv: fájlküldés VM B-nek)
-cd ~ || exit 1
-# step "cím" "parancs" "mit látunk"
-step() {
-  printf '\n\033[1;33m# %s\033[0m\n' "$1"
-  printf '\033[1;32mazureuser@%s:~$\033[0m %s' "$(hostname)" "$2"
-  read -r _
-  bash -c "$2"
-  printf '\033[1;36m=> %s\033[0m\n' "$3"
-}
-clear 2>/dev/null
+# ./demo-vm-a.sh 1|2 - Enterre futtatja a következő parancsot
+cd ~
+run() { read -rp "\$ $1"; bash -c "$1"; echo; }
+
 case "${1:-1}" in
 1)
-  step "Melyik gépen vagyunk?" \
-       "hostname; ip -4 -br addr show eth0" \
-       "Ez VM A, a kiszolgáló. Belső címe: 10.10.1.4"
-  step "Milyen konténerek futnak?" \
-       "cd ~/vm-a && docker compose ps --format 'table {{.Name}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'" \
-       "web = a bejárat, api = a program, db = az adatbázis. Mindhárom fut (Up)."
+  run "hostname -I"
+  run "docker ps"
   ;;
 2)
-  step "3. FORGATÓKÖNYV: VM A belép VM B-re, és átküld egy fájlt" \
-       "~/tests/transfer-to-vm-b.sh" \
-       "A két hosszú kód (ujjlenyomat) egyforma: a fájl hibátlanul átért."
+  run "docker ps > outgoing/report-from-vm-a.txt"
+  run "rsync -av -e 'ssh -i .ssh/id_ed25519_vm_a_to_b' outgoing/report-from-vm-a.txt azureuser@10.20.1.4:incoming/"
+  run "sha256sum outgoing/report-from-vm-a.txt"
+  run "ssh -i .ssh/id_ed25519_vm_a_to_b azureuser@10.20.1.4 'hostname; sha256sum incoming/report-from-vm-a.txt'"
   ;;
 esac
-printf '\n\033[1;35m[ennek a résznek vége]\033[0m\n'
