@@ -1,25 +1,21 @@
-# IT-architektúra csoportprojekt – két régiós Azure-infrastruktúra konténerizált szolgáltatásokkal
+# IT-architektúra csoportprojekt
 
 ## Összefoglalás
-Két Debian 12 virtuális gép két különböző Azure-régióban (Sweden Central és Denmark East), külön VNetben,
-**globális VNet peeringgel** összekötve. A VM-ek közötti forgalom kizárólag privát IP-címeken halad.
+Két Debian 12 virtuális gép kommunikál egymással Azure-ban, két régióban, külön virtuális hálózatban.
+A hálózatokat globális VNet peering köti össze, így a gépek privát IP-címen érik el egymást.
 
-- **vm-a-server** (10.10.1.4, publikus IP: 135.116.23.76) – Docker Compose-zal három konténert futtat:
-  Nginx reverse proxy, Flask REST API és PostgreSQL adatbázis.
-- **vm-b-client** (10.20.1.4, **nincs publikus IP**) – kliens: a peeringen keresztül hívja az API-t és az adatbázist,
-  és fogadja VM A SSH/rsync kapcsolatát. Internetről közvetlenül nem érhető el, csak VM A-n keresztül (ProxyJump).
+- **vm-a-server** (Sweden Central, 10.10.1.4, publikus IP: 135.116.23.76): a kiszolgáló. Három Docker-konténer fut rajta: Nginx, Flask API és PostgreSQL.
+- **vm-b-client** (Denmark East, 10.20.1.4, nincs publikus IP-je): a kliens. Belépni VM A-n keresztül lehet rá.
 
-## Három kommunikációs forgatókönyv
-| # | Szolgáltatás | Irány | Port | Konténer? |
+## Kommunikációs forgatókönyvek
+| # | Szolgáltatás | Irány | Port | Konténer |
 |---|---|---|---|---|
-| 1 | HTTP REST API (Nginx → Flask → PostgreSQL) | VM B → VM A | 80/TCP | igen |
-| 2 | PostgreSQL adatbázis-elérés, csak olvasó `reader` szereppel | VM B → VM A | 5432/TCP | igen |
-| 3 | SSH + fájlátvitel (rsync SSH-n), kulcsos hitelesítés | VM A → VM B; admin → VM A → VM B (ProxyJump) | 22/TCP | nem |
+| 1 | HTTP API (Nginx, Flask) | VM B → VM A | 80 | igen |
+| 2 | PostgreSQL, csak olvasó felhasználóval | VM B → VM A | 5432 | igen |
+| 3 | SSH és fájlátvitel (rsync) | VM A → VM B | 22 | nem |
 
 ## Technológiák
-Azure (VM, VNet, globális VNet peering, NSG, Standard publikus IP, auto-shutdown), Azure CLI, Debian 12,
-Docker Engine + Docker Compose, Nginx 1.27, Python 3.12 / Flask / gunicorn / psycopg 3, PostgreSQL 16,
-ufw + iptables DOCKER-USER lánc, OpenSSH, rsync, curl, jq, netcat.
+Azure (VM, VNet peering, NSG), Azure CLI, Debian 12, Docker Compose, Nginx, Python és Flask, PostgreSQL 16, ufw, iptables, OpenSSH, rsync.
 
 ## Könyvtárszerkezet
 ```
@@ -33,6 +29,7 @@ vm-b/setup-vm-b.sh             kliens eszközök, ufw
 tests/run-tests-from-vm-b.sh   pozitív és negatív tesztek VM B-ről
 tests/transfer-to-vm-b.sh      SSH + rsync VM A -> VM B
 tests/external-negative-tests.sh  internet felőli negatív tesztek
+tests/demo-vm-a.sh, demo-vm-b.sh  a videóban bemutatott parancsok
 docs/                          architektúraábra, teszt-naplók
 ```
 
@@ -80,14 +77,15 @@ curl -s -X POST -H 'Content-Type: application/json' -d '{"text":"teszt"}' http:/
 psql -h 10.10.1.4 -U reader -d itarch -c 'SELECT * FROM notes;'
 ```
 
-## Biztonság röviden
-Kétszintű szűrés (NSG + host-tűzfal), SSH csak kulccsal és csak az admin IP-ről, VM B-nek nincs publikus IP-je,
-konténerportok csak a privát IP-re kötve, az adatbázis belső Docker-hálózaton, legkisebb jogosultságú DB-szerep,
-titkok csak a VM-eken (`.env`, `.pgpass`, chmod 600).
+## Biztonság
+- A forgalmat az NSG és a gépeken futó tűzfal is szűri.
+- SSH-n csak kulccsal, VM A-ra csak a saját IP-címünkről lehet belépni.
+- A konténerek portjai a privát IP-re vannak kötve.
+- A jelszavak csak a gépeken vannak, a repóban nem szerepelnek.
 
 ## Költség és takarítás
-Két B-sorozatú VM (Standard_B2ts_v2 + Standard_B2ats_v2), 2×30 GB Standard HDD, egy Standard publikus IP, peering-forgalom (GB-alapú).
-Napi automatikus leállítás éjfélkor (VM A: DevTest Labs ütemezés; VM B: felügyelt identitás + cron, mert Denmark Eastben a DevTest Labs ütemezés nem érhető el). Bemutató és ellenőrzés után:
+Kis méretű gépeket, Standard HDD-t és egyetlen publikus IP-t használunk, éjfélre automatikus leállítás van beállítva.
+Az értékelés után minden erőforrás törölhető:
 ```bash
 az group delete -n rg-itarch-projekt-GPYOKM --yes
 ```

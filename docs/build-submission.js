@@ -27,9 +27,9 @@ const project = {
   containers: { ports: vals.ports, description: txt('2.4-kontener.md'), picture1: img('2.4-docker.png') },
   services: {
     items: [
-      { name: 'HTTP REST API (Nginx reverse proxy + Flask API)', containerized: 'Igen', description: txt('2.5-szolg1.md') },
+      { name: 'HTTP API (Nginx és Flask)', containerized: 'Igen', description: txt('2.5-szolg1.md') },
       { name: 'PostgreSQL adatbázis-elérés', containerized: 'Igen', description: txt('2.5-szolg2.md') },
-      { name: 'SSH + fájlátvitel (rsync SSH-n), ProxyJump', containerized: 'Nem', description: txt('2.5-szolg3.md') },
+      { name: 'SSH és fájlátvitel (rsync)', containerized: 'Nem', description: txt('2.5-szolg3.md') },
     ],
     picture1: img('2.5-api.png'),
   },

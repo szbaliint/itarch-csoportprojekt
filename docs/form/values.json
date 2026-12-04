@@ -21,5 +21,5 @@
       "publicIP": ""
     }
   ],
-  "ports": "nginx:1.27-alpine, 10.10.1.4:80:80; itarch-api:1.0 (python:3.12-slim, Flask+gunicorn), 8000 nincs publikálva; postgres:16-alpine, 10.10.1.4:5432:5432"
+  "ports": "Nginx: 10.10.1.4:80 → 80; PostgreSQL: 10.10.1.4:5432 → 5432; Flask API: 8000, nincs publikálva (nginx:1.27-alpine, postgres:16-alpine, saját itarch-api:1.0 image)"
 }
