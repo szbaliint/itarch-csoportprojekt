@@ -8,5 +8,7 @@ Amit a megvalósítás közben tanultunk:
 
 4. Az automatikus leállítás Denmark Eastben nem érhető el. VM B-n ezért egy éjféli cron feladatot állítottunk be, amely a gép saját felügyelt identitásával kéri a leállítást. Ez az identitás csak ezt az egy gépet kezelheti.
 
+A képen a vnet-a peeringje látszik: az állapota Connected, és teljesen szinkronizált.
+
 Takarítás az értékelés után:
 az group delete -n rg-itarch-projekt-GPYOKM --yes

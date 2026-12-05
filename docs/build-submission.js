@@ -44,7 +44,7 @@ const project = {
   decisions: { description: txt('2.8-dontesek.md') },
   readme: { text: fs.readFileSync(path.join(D, '..', 'README.md'), 'utf8').trim() },
   delivery: { video: '' },
-  extra: { text: txt('5-egyeb.md'), picture1: '', picture2: '' },
+  extra: { text: txt('5-egyeb.md'), picture1: img('2.2-peering.png'), picture2: '' },
 };
 const out = path.join(D, 'projekt-piszkozat.json');
 fs.writeFileSync(out, JSON.stringify({ schemaVersion: 9, project }, null, 2));
